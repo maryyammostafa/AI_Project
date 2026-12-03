@@ -3,8 +3,17 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 
 
-def fitness_function(chromosome,x,y,lambdaVl=0.1):
+def fitness_function(chromosome,x,y,lambda_val=0.1):
     selected_features = np.where(np.array(chromosome) == 1)[0]
+    total_features = len(chromosome)
+    selected_count = len(selected_features)
+    
+    
+    if total_features == 0:
+        return -1.0, 0.0, 100.0
+
+    if len(selected_features) == 0:
+        return -1.0, 0.0, 100.0
     
     model = DecisionTreeClassifier(random_state=42)
     X_selected = x.iloc[:, selected_features]
@@ -23,14 +32,12 @@ def fitness_function(chromosome,x,y,lambdaVl=0.1):
     )
     
     accuracy = scores.mean()
-    total_features = len(chromosome)
-    selected_count = len(selected_features)
     
     reduction = (
         (total_features - selected_count) / total_features
     ) * 100
     
-    fitness = accuracy - lambdaVl * (
+    fitness = accuracy - lambda_val * (
         selected_count / total_features
     )
     
