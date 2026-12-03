@@ -1,5 +1,5 @@
 import numpy as np
-from genetic_algorithm import prevent_empty_chromosome
+from chromosome import prevent_empty_chromosome
 
 
 def bit_flip_mutation(chromosome, mutation_rate, rng):
