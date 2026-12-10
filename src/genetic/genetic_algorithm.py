@@ -1,0 +1,153 @@
+
+import time
+import numpy as np
+from .chromosome import create_population, prevent_empty_chromosome
+from .fitness_function import fitness_function
+from .crossover_operators import CROSSOVER_OPERATORS
+from .mutation import MUTATION_OPERATORS
+from .Selection import SELECTION_OPERATORS
+
+def select_parents(selection, population, fitnesses, num_parents, rng):
+    operator = SELECTION_OPERATORS[selection]
+    if selection == "tournament":
+        return operator(population, fitnesses, num_parents, min(3, len(population)), rng)
+    return operator(population, fitnesses, num_parents, rng)
+
+def run_ga(
+    X,
+    y,
+    selection="tournament",
+    crossover="uniform",
+    mutation="bit_flip",
+    population_size=30,
+    generations=30,
+    crossover_rate=0.8,
+    mutation_rate=0.02,
+    elitism=2,
+    lambda_val=0.1,
+    seed=42,
+    verbose=False
+):
+    start = time.time()
+    rng = np.random.default_rng(seed)
+
+    feature_names = list(X.columns)
+    n_features = len(feature_names)
+
+    population = create_population(population_size, n_features, rng)
+
+    crossover_fn = CROSSOVER_OPERATORS[crossover]
+    mutation_fn = MUTATION_OPERATORS[mutation]
+
+    cache = {}
+    history = []
+    best_overall = None
+
+    def evaluate(chromosome):
+        key = tuple(chromosome)
+
+        if key not in cache:
+            cache[key] = fitness_function(chromosome, X, y, lambda_val)
+
+        return cache[key]
+
+    for gen in range(generations):
+
+        results = [evaluate(c) for c in population]
+
+        fitnesses = np.array([r[0] for r in results])
+        accuracies = np.array([r[1] for r in results])
+        reductions = np.array([r[2] for r in results])
+
+        best_index = np.argmax(fitnesses)
+        best_chromosome = population[best_index].copy()
+
+        if best_overall is None or fitnesses[best_index] > best_overall[0]:
+            best_overall = (
+                fitnesses[best_index],
+                accuracies[best_index],
+                reductions[best_index],
+                best_chromosome.copy()
+            )
+
+        diversity = np.mean(
+            np.array(population) != np.round(np.mean(population, axis=0))
+        )
+
+        history.append({
+            "generation": gen,
+            "best_fitness": float(fitnesses[best_index]),
+            "avg_fitness": float(np.mean(fitnesses)),
+            "best_accuracy": float(accuracies[best_index]),
+            "best_reduction": float(reductions[best_index]),
+            "best_n_features": int(np.sum(best_chromosome)),
+            "diversity": float(diversity),
+            "best_chromosome": best_chromosome.copy()
+        })
+
+        if verbose:
+            print(
+                f"Generation {gen}: "
+                f"Best Fitness = {fitnesses[best_index]:.4f}"
+            )
+
+        if gen == generations - 1:
+            break
+
+        order = np.argsort(fitnesses)[::-1]
+        new_population = [
+            population[i].copy()
+            for i in order[:min(elitism, population_size)]
+        ]
+
+        needed = population_size - len(new_population)
+        num_parents = needed + (needed % 2)
+
+        parents = select_parents(
+            selection, population, fitnesses, num_parents, rng
+        )
+
+        for i in range(0, num_parents, 2):
+
+            if len(new_population) >= population_size:
+                break
+
+            p1 = parents[i]
+            p2 = parents[i + 1]
+
+            if rng.random() < crossover_rate:
+                c1, c2 = crossover_fn(p1, p2, rng)
+            else:
+                c1, c2 = p1.copy(), p2.copy()
+
+            c1 = mutation_fn(c1, mutation_rate, rng)
+            c2 = mutation_fn(c2, mutation_rate, rng)
+
+            c1 = prevent_empty_chromosome(c1, rng)
+            c2 = prevent_empty_chromosome(c2, rng)
+
+            new_population.append(c1)
+
+            if len(new_population) < population_size:
+                new_population.append(c2)
+
+        population = new_population
+
+    best_fitness, best_accuracy, best_reduction, best_chromosome = best_overall
+
+    best_features = [
+        feature_names[i]
+        for i in range(n_features)
+        if best_chromosome[i] == 1
+    ]
+
+    return {
+        "best_chromosome": best_chromosome,
+        "best_fitness": float(best_fitness),
+        "best_accuracy": float(best_accuracy),
+        "best_reduction": float(best_reduction),
+        "best_features": best_features,
+        "history": history,
+        "evaluations": len(cache),
+        "time_sec": time.time() - start
+    }
