@@ -1,0 +1,4 @@
+config,fitness_mean,fitness_std,acc_mean,acc_std,features_mean,features_std,reduction_mean,reduction_std,time_mean
+bit_flip,0.9457,0.0063,0.967,0.0022,6.4,1.6733,78.6667,5.5777,9.8105
+swap,0.9407,0.0038,0.96,0.0036,5.8,1.9235,80.6667,6.4118,8.6032
+biased_flip,0.9462,0.0029,0.9622,0.0052,4.8,1.0954,84.0,3.6515,13.2284

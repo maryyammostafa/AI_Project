@@ -3,15 +3,13 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 
 
+#  Yang & Honavar (1998), wrapper approach: every candidate subset is
+
 def fitness_function(chromosome,x,y,lambda_val=0.1):
     selected_features = np.where(np.array(chromosome) == 1)[0]
     total_features = len(chromosome)
     selected_count = len(selected_features)
-    
-    
-    if total_features == 0:
-        return -1.0, 0.0, 100.0
-
+    ###############
     if len(selected_features) == 0:
         return -1.0, 0.0, 100.0
     
@@ -37,6 +35,8 @@ def fitness_function(chromosome,x,y,lambda_val=0.1):
         (total_features - selected_count) / total_features
     ) * 100
     
+    # Yang & Honavar optimise two criteria together: generalisation
+
     fitness = accuracy - lambda_val * (
         selected_count / total_features
     )

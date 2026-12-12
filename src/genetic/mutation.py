@@ -8,7 +8,6 @@ def bit_flip_mutation(chromosome, mutation_rate, rng):
     mutated[flip] = 1 - mutated[flip]
     return prevent_empty_chromosome(mutated, rng)
 
-
 def swap_mutation(chromosome, mutation_rate, rng):
     mutated = np.asarray(chromosome).copy()
     if rng.random() < mutation_rate and len(mutated) > 1:

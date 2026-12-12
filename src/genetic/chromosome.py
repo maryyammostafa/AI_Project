@@ -1,5 +1,8 @@
 import numpy as np
 
+#  Yang & Honavar (1998): a feature subset is encoded as a binary string.
+
+
 
 def prevent_empty_chromosome(chromosome, rng):
     chromosome = np.asarray(chromosome).copy()

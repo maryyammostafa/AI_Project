@@ -5,7 +5,8 @@ from .chromosome import create_population, prevent_empty_chromosome
 from .fitness_function import fitness_function
 from .crossover_operators import CROSSOVER_OPERATORS
 from .mutation import MUTATION_OPERATORS
-from .Selection import SELECTION_OPERATORS
+from .selection import SELECTION_OPERATORS
+#  Yang & Honavar (1998) use a GA to search for the feature subset
 
 def select_parents(selection, population, fitnesses, num_parents, rng):
     operator = SELECTION_OPERATORS[selection]
