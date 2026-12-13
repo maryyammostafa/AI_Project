@@ -1,0 +1,3 @@
+config,fitness_mean,fitness_std,acc_mean,acc_std,features_mean,features_std,reduction_mean,reduction_std,time_mean
+generational,0.9477,0.0048,0.9657,0.0033,5.4,0.8944,82.0,2.9814,7.0013
+mu_plus_lambda,0.944,0.0058,0.9626,0.0056,5.6,1.9494,81.3333,6.4979,7.4945

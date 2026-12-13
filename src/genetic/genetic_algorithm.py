@@ -6,13 +6,14 @@ from .fitness_function import fitness_function
 from .crossover_operators import CROSSOVER_OPERATORS
 from .mutation import MUTATION_OPERATORS
 from .selection import SELECTION_OPERATORS
-#  Yang & Honavar (1998) use a GA to search for the feature subset
 
 def select_parents(selection, population, fitnesses, num_parents, rng):
     operator = SELECTION_OPERATORS[selection]
     if selection == "tournament":
         return operator(population, fitnesses, num_parents, min(3, len(population)), rng)
     return operator(population, fitnesses, num_parents, rng)
+
+# Yang & Honavar (1998) use a GA to search for the feature subset
 
 def run_ga(
     X,
@@ -27,8 +28,29 @@ def run_ga(
     elitism=2,
     lambda_val=0.1,
     seed=42,
-    verbose=False
+    verbose=False,
+    survivor="generational"
 ):
+
+    if generations < 1:
+        raise ValueError("generations must be at least 1")
+    if population_size < 2:
+        raise ValueError("population_size must be at least 2")
+    if not 0 <= elitism < population_size:
+        raise ValueError("elitism must be between 0 and population_size - 1")
+    if not (0 <= crossover_rate <= 1 and 0 <= mutation_rate <= 1):
+        raise ValueError("crossover_rate and mutation_rate must be between 0 and 1")
+    if lambda_val < 0:
+        raise ValueError("lambda_val can not be negative")
+    if selection not in SELECTION_OPERATORS:
+        raise ValueError(f"unknown selection: {selection}")
+    if crossover not in CROSSOVER_OPERATORS:
+        raise ValueError(f"unknown crossover: {crossover}")
+    if mutation not in MUTATION_OPERATORS:
+        raise ValueError(f"unknown mutation: {mutation}")
+    if survivor not in ("generational", "mu_plus_lambda"):
+        raise ValueError(f"unknown survivor selection: {survivor}")
+
     start = time.time()
     rng = np.random.default_rng(seed)
 
@@ -96,9 +118,10 @@ def run_ga(
             break
 
         order = np.argsort(fitnesses)[::-1]
+        n_elites = elitism if survivor == "generational" else 0
         new_population = [
             population[i].copy()
-            for i in order[:min(elitism, population_size)]
+            for i in order[:n_elites]
         ]
 
         needed = population_size - len(new_population)
@@ -131,6 +154,12 @@ def run_ga(
 
             if len(new_population) < population_size:
                 new_population.append(c2)
+
+        if survivor == "mu_plus_lambda":
+            merged = population + new_population
+            merged_fitness = np.array([evaluate(c)[0] for c in merged])
+            best_first = np.argsort(merged_fitness)[::-1][:population_size]
+            new_population = [merged[i] for i in best_first]
 
         population = new_population
 

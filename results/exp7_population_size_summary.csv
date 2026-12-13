@@ -1,0 +1,4 @@
+config,fitness_mean,fitness_std,acc_mean,acc_std,features_mean,features_std,reduction_mean,reduction_std,time_mean
+10,0.9264,0.0117,0.9604,0.0044,10.2,2.5884,66.0,8.6281,2.2601
+30,0.9477,0.0048,0.9657,0.0033,5.4,0.8944,82.0,2.9814,7.0013
+50,0.9466,0.0034,0.964,0.0033,5.2,0.4472,82.6667,1.4907,12.9454
