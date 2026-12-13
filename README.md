@@ -24,7 +24,3 @@ GUI: `python gui.py`
 - `src/genetic/genetic_algorithm.py` : the GA loop (elitism, history, diversity)
 - `src/genetic/experiments.py` : experiments 1-9, final comparison on the test set
 
-## Comments in the code
-- `# [PAPER]` : design choice taken from Yang & Honavar (1998), "Feature subset selection using a genetic algorithm"
-- `# [REVIEW n]` : latest changes, to be reviewed
-- `# [CHANGE n]` : modification made in the last update (numbers match the change list)
