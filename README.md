@@ -11,7 +11,6 @@ Run everything from the project root folder (the data path is relative):
 
 All results (CSV files and plots) are saved in `results/`. A full run takes about 45-60 minutes.
 
-GUI: `python gui.py`
 
 ## Structure
 - `Data/` : WDBC dataset (`wdbc.data`, `wdbc.names`)
