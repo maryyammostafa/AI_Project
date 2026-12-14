@@ -146,7 +146,11 @@ The random seed makes experiments reproducible when the same data, configuration
 FeatureSelection/
 │
 ├── data/
-│   └── wdbc.data
+│   ├── wdbc.data
+│   └── wdbc.names
+│
+├── gui/
+│   └── app.py
 │
 ├── notebooks/
 │   └── baseline_model.ipynb
@@ -165,10 +169,11 @@ FeatureSelection/
 │       ├── genetic_algorithm.py
 │       └── experiments.py
 │
-├── gui/
-│   └── app.py
+├── README.md
 │
-└── README.md
+├── main.py
+│
+└── requirements.txt
 ```
 
 ## Installation
