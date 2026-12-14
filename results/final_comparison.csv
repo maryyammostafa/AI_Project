@@ -1,6 +1,6 @@
 ,Baseline,GA mean,GA std
-n_features,30.0,5.4,0.8944
-test_accuracy,0.9298,0.9211,0.0062
-test_precision,0.9048,0.8996,0.0262
-test_recall,0.9048,0.8857,0.0199
-test_f1,0.9048,0.8921,0.0069
+n_features,30.0,4.8,0.4472
+test_accuracy,0.9561,0.9386,0.0186
+test_precision,0.9744,0.9407,0.0406
+test_recall,0.9048,0.8905,0.013
+test_f1,0.9383,0.9147,0.0248

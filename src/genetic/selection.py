@@ -117,9 +117,10 @@ def rank_selection(
         num_parents
     )
 
-    ranks = rankdata(fitness_scores, method="average")
+    ranks = rankdata(-fitness_scores, method="average")
 
-    probabilities = ranks / np.sum(ranks)
+    weights = 1.0 / ranks
+    probabilities = weights / np.sum(weights)
 
     selected_indices = rng.choice(
         len(population),

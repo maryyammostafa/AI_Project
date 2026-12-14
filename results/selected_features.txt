@@ -1,5 +1,5 @@
 concave_points_mean
-radius_se
-fractal_dimension_se
-radius_worst
+texture_se
 texture_worst
+area_worst
+smoothness_worst

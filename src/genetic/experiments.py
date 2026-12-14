@@ -1,3 +1,4 @@
+
 import os
 import numpy as np
 import pandas as pd
@@ -6,7 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
-#  added precision_score and recall_score for the final comparison
+# added precision_score and recall_score for the final comparison
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 from .genetic_algorithm import run_ga, SELECTION_OPERATORS
 from .crossover_operators import CROSSOVER_OPERATORS
@@ -24,10 +25,16 @@ DEFAULTS = {
     "elitism": 2,
     "lambda_val": 0.1
 }
+
+# [CHANGE 1] one mutation rate per operator, so the comparison in exp3 is fair.
+# bit_flip at 0.02 changes about 30 * 0.02 = 0.6 bits per chromosome.
+# A swap changes about 1 bit when it happens, so its rate must be about 0.6.
 MUTATION_RATES = {"bit_flip": 0.02, "swap": 0.6, "biased_flip": 0.02}
 
 # Dataset: Wisconsin Diagnostic Breast Cancer (Street, Wolberg, Mangasarian, 1993).
 # The 30 feature names follow the order described in Data/wdbc.names.
+# [REVIEW 6] the data path is built from this file's location.
+# Before: "Data/wdbc.data" only worked when running from the project root.
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -52,7 +59,8 @@ def load_data(path=os.path.join(ROOT, "Data", "wdbc.data")):
     )
 
 def run_many(X_train, y_train, label, base=None, **changes):
-
+    # [REVIEW 7] `base` holds the best settings found so far. population_size and
+    # generations are now inside params, so an experiment can change them.
     params = {
         "population_size": POP_SIZE,
         "generations": GENERATIONS,
@@ -60,6 +68,7 @@ def run_many(X_train, y_train, label, base=None, **changes):
         **(base or {}),
         **changes
     }
+    # [CHANGE 1] use the operator's own rate unless exp4 sets mutation_rate on purpose
     if "mutation" in changes and "mutation_rate" not in changes:
         params["mutation_rate"] = MUTATION_RATES[changes["mutation"]]
     rows = []
@@ -80,6 +89,8 @@ def run_many(X_train, y_train, label, base=None, **changes):
         histories.append(pd.DataFrame(result["history"]))
     return rows, histories
 
+# [REVIEW 8] `values` can now be a dict {label: settings}, used when one
+# experiment changes several settings together (exp6).
 def run_experiment(X_train, y_train, title, values, param_name, out_dir, base=None):
     all_rows = []
     curves = {}
@@ -100,6 +111,8 @@ def run_experiment(X_train, y_train, title, values, param_name, out_dir, base=No
         )
     results = pd.DataFrame(all_rows)
     results.to_csv(f"{out_dir}/{title}.csv", index=False)
+    # [CHANGE 2] sort=False keeps the order we wrote, and std columns were added
+    # (accuracy, features, reduction) because the project needs metrics across runs.
     summary = results.groupby("config", sort=False).agg(
         fitness_mean=("best_fitness", "mean"),
         fitness_std=("best_fitness", "std"),
@@ -116,6 +129,7 @@ def run_experiment(X_train, y_train, title, values, param_name, out_dir, base=No
 
     fig, ax = plt.subplots(1, 2, figsize=(12, 4))
 
+    # [CHANGE 3] loop variable renamed from `values` to `curve` (it hid the function parameter)
     for name, curve in curves.items():
         ax[0].plot(curve, label=name)
 
@@ -138,7 +152,9 @@ def run_experiment(X_train, y_train, title, values, param_name, out_dir, base=No
     plt.savefig(f"{out_dir}/{title}_plot.png")
     plt.close()
 
+    # [CHANGE 4] extra figure: boxplot of accuracy, reduction % with std, and time
     configs = list(summary.index)
+    # [REVIEW 9] wider figure + rotated labels when the config names are long.
     fig, ax = plt.subplots(1, 3, figsize=(18, 6) if len(configs) > 6 else (15, 4))
     ax[0].boxplot([results[results["config"] == c]["cv_accuracy"] for c in configs])
     ax[0].set_xticklabels(configs)
@@ -157,8 +173,12 @@ def run_experiment(X_train, y_train, title, values, param_name, out_dir, base=No
     print(summary)
     return summary
 
+# [CHANGE 6] the final comparison now runs the best configuration on ALL seeds
+# (before: one run with seed 0), reports precision / recall / F1 too,
+# and gives mean and std over the seeds. The test set is used only here.
 def final_evaluation(X_train, X_test, y_train, y_test, best_cfg, out_dir):
-    base = DecisionTreeClassifier(random_state=42)
+    # [REVIEW 21] same split measure (entropy) for the baseline and the GA model.
+    base = DecisionTreeClassifier(criterion="entropy", random_state=42)
     base.fit(X_train, y_train)
     base_pred = base.predict(X_test)
 
@@ -173,10 +193,11 @@ def final_evaluation(X_train, X_test, y_train, y_test, best_cfg, out_dir):
     }]
 
     for seed in SEEDS:
+        # [REVIEW 10] population_size may now come from best_cfg (chosen in exp7).
         cfg = {"population_size": POP_SIZE, "generations": GENERATIONS, **best_cfg}
         result = run_ga(X_train, y_train, seed=seed, **cfg)
         features = result["best_features"]
-        ga_model = DecisionTreeClassifier(random_state=42)
+        ga_model = DecisionTreeClassifier(criterion="entropy", random_state=42)
         ga_model.fit(X_train[features], y_train)
         pred = ga_model.predict(X_test[features])
 
@@ -238,7 +259,6 @@ def main(out_dir="results"):
         X_train, y_train, "exp2_crossover",
         list(CROSSOVER_OPERATORS), "crossover", out_dir
     )
-
     best_rates = {}
     for name in MUTATION_OPERATORS:
         rates = ([0.1, 0.3, 0.6, 0.8, 1.0] if name == "swap"
@@ -297,7 +317,7 @@ def main(out_dir="results"):
 
     s9 = run_experiment(
         X_train, y_train, "exp9_survivor",
-        ["generational", "mu_plus_lambda"], "survivor", out_dir, base=best_cfg
+        ["generational", "mu_plus_lambda", "replace_worse"], "survivor", out_dir, base=best_cfg
     )
     best_cfg["survivor"] = s9["fitness_mean"].idxmax()
     print("\nBest Configuration:", best_cfg)

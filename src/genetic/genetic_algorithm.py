@@ -10,7 +10,7 @@ from .selection import SELECTION_OPERATORS
 def select_parents(selection, population, fitnesses, num_parents, rng):
     operator = SELECTION_OPERATORS[selection]
     if selection == "tournament":
-        return operator(population, fitnesses, num_parents, min(3, len(population)), rng)
+        return operator(population, fitnesses, num_parents, 2, rng)
     return operator(population, fitnesses, num_parents, rng)
 
 # Yang & Honavar (1998) use a GA to search for the feature subset
@@ -29,6 +29,7 @@ def run_ga(
     lambda_val=0.1,
     seed=42,
     verbose=False,
+
     survivor="generational"
 ):
 
@@ -48,7 +49,7 @@ def run_ga(
         raise ValueError(f"unknown crossover: {crossover}")
     if mutation not in MUTATION_OPERATORS:
         raise ValueError(f"unknown mutation: {mutation}")
-    if survivor not in ("generational", "mu_plus_lambda"):
+    if survivor not in ("generational", "mu_plus_lambda", "replace_worse"):
         raise ValueError(f"unknown survivor selection: {survivor}")
 
     start = time.time()
@@ -118,6 +119,7 @@ def run_ga(
             break
 
         order = np.argsort(fitnesses)[::-1]
+
         n_elites = elitism if survivor == "generational" else 0
         new_population = [
             population[i].copy()
@@ -160,6 +162,17 @@ def run_ga(
             merged_fitness = np.array([evaluate(c)[0] for c in merged])
             best_first = np.argsort(merged_fitness)[::-1][:population_size]
             new_population = [merged[i] for i in best_first]
+
+        if survivor == "replace_worse":
+            current = [c.copy() for c in population]
+            for child in new_population:
+                child_fitness = evaluate(child)[0]
+                current_fitness = np.array([evaluate(c)[0] for c in current])
+                for i in np.argsort(current_fitness)[::-1]:
+                    if current_fitness[i] < child_fitness:
+                        current[i] = child
+                        break
+            new_population = current
 
         population = new_population
 
