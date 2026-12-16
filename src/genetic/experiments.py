@@ -30,7 +30,7 @@ MUTATION_RATES = {"bit_flip": 0.02, "swap": 0.6, "biased_flip": 0.02}
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def load_data(path=os.path.join(ROOT, "Data", "wdbc.data")):
+def load_data(path=os.path.join(ROOT, "data", "wdbc.data")):
     df = pd.read_csv(path, header=None)
     features = [
         "radius", "texture", "perimeter", "area", "smoothness",
