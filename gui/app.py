@@ -174,7 +174,8 @@ with col1:
             "uniform",
             "single_point",
             "double_point"
-        ]
+        ],
+        index=1
     )
 
     mutation = st.selectbox(
@@ -183,7 +184,8 @@ with col1:
             "bit_flip",
             "swap",
             "biased_flip"
-        ]
+        ],
+        index=2
     )
 
     elitism = st.number_input(
@@ -483,16 +485,16 @@ if "ga_result" in st.session_state:
         """
         The final evaluation compares two Decision Tree models:
 
-        - **Baseline:** trained using all 30 original features.
+        - **Baseline:** trained using all original features.
         - **GA-Based Model:** trained using only the features selected by the GA.
 
         Both models use the same training and testing split.
-        Both models use the Gini criterion.
+        Both models use the Entropy criterion, the same one used inside the GA fitness function.
         """
     )
 
     baseline_model = DecisionTreeClassifier(
-        criterion="gini",
+        criterion="entropy",
         random_state=42
     )
 
@@ -506,7 +508,7 @@ if "ga_result" in st.session_state:
     )
 
     ga_model = DecisionTreeClassifier(
-        criterion="gini",
+        criterion="entropy",
         random_state=42
     )
 
@@ -629,95 +631,4 @@ if "ga_result" in st.session_state:
     st.caption(
         "Rows represent actual classes, while columns represent predicted classes. "
         "Malignant is the positive class (1)."
-    )
-
-    st.subheader("Results Interpretation")
-
-    baseline_accuracy = baseline_metrics["Accuracy"]
-    ga_accuracy = ga_metrics["Accuracy"]
-
-    baseline_recall = baseline_metrics["Recall"]
-    ga_recall = ga_metrics["Recall"]
-
-    accuracy_difference = (
-        ga_accuracy - baseline_accuracy
-    ) * 100
-
-    recall_difference = (
-        ga_recall - baseline_recall
-    ) * 100
-
-    interpretation_col1, interpretation_col2 = st.columns(2)
-
-    interpretation_col1.metric(
-        "Accuracy Difference",
-        f"{accuracy_difference:+.2f} pp"
-    )
-
-    interpretation_col2.metric(
-        "Malignant Recall Difference",
-        f"{recall_difference:+.2f} pp"
-    )
-
-    if ga_accuracy > baseline_accuracy:
-
-        st.success(
-            "The GA-based model achieved higher test accuracy "
-            "than the baseline model."
-        )
-
-    elif ga_accuracy < baseline_accuracy:
-
-        st.warning(
-            "The GA-based model achieved lower test accuracy "
-            "than the baseline model."
-        )
-
-    else:
-
-        st.info(
-            "Both models achieved the same test accuracy."
-        )
-
-    if ga_recall < baseline_recall:
-
-        st.warning(
-            """
-            The GA-based model has lower malignant recall.
-            This means it correctly identifies fewer actual malignant cases
-            than the baseline model.
-
-            This tradeoff is important in medical classification,
-            where missing a malignant case can be particularly serious.
-            """
-        )
-
-    elif ga_recall > baseline_recall:
-
-        st.success(
-            "The GA-based model improved malignant recall "
-            "compared with the baseline."
-        )
-
-    else:
-
-        st.info(
-            "Both models achieved the same malignant recall."
-        )
-
-    st.caption(
-        """
-        Metric definitions:
-        Accuracy measures overall correct predictions.
-        Precision measures how many predicted malignant cases were actually malignant.
-        Recall measures how many actual malignant cases were correctly identified.
-        F1-Score is the harmonic mean of Precision and Recall.
-        """
-    )
-
-    st.divider()
-
-    st.caption(
-        "Feature Selection Using Genetic Algorithms | "
-        "Breast Cancer Wisconsin Diagnostic Dataset"
     )
